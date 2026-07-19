@@ -1,0 +1,44 @@
+services:
+  web:
+    build:
+      context: ./apps/web
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000/api/v1
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: ./services/api
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: Placewise API
+      API_V1_PREFIX: /api/v1
+      MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DB_NAME: placewise
+      JWT_SECRET: replace-me
+      ACCESS_TOKEN_EXPIRE_MINUTES: 720
+      SMTP_HOST: mailhog
+      SMTP_PORT: 1025
+      SMTP_FROM: noreply@placewise.local
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  mailhog:
+    image: mailhog/mailhog
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  mongo-data:
